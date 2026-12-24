@@ -1,8 +1,9 @@
 import express from 'express';
-import { CATEGORIES, PRODUCTS } from '../src/data/products.ts';
-import { STORE_POLICIES } from '../src/data/storePolicies.ts';
-import { getStorefrontSnapshot } from '../src/db/storefrontService.ts';
-import { createAdminRouter } from '../src/routes/adminRoutes.ts';
+import { CATEGORIES, PRODUCTS } from './data/products.ts';
+import { STORE_POLICIES } from './data/storePolicies.ts';
+import { hasDatabaseConfigured } from './db/index.ts';
+import { getStorefrontSnapshot } from './db/storefrontService.ts';
+import { createAdminRouter } from './routes/adminRoutes.ts';
 
 const app = express();
 app.set('trust proxy', 1);
@@ -21,6 +22,7 @@ app.get('/api/health', async (_req, res) => {
   }
   res.json({
     ok: true,
+    dbConnected: hasDatabaseConfigured(),
     hasGeminiKey: Boolean(process.env['GEMINI_API_KEY']?.trim()),
     catalogCount,
   });
@@ -47,6 +49,14 @@ app.get('/api/catalog', async (_req, res) => {
       products: PRODUCTS,
       policies: STORE_POLICIES,
     });
+  }
+});
+
+// Express JSON error fallback so API routes never leak HTML 500 pages
+app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  console.error('[NovaJewels API Unhandled Error]', err);
+  if (!res.headersSent) {
+    res.status(500).json({ error: 'A server error occurred. Please try again.' });
   }
 });
 

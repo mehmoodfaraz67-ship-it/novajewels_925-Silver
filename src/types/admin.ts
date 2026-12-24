@@ -182,6 +182,7 @@ export interface StorefrontData {
   products: Product[];
   activeSales: SaleCampaign[];
   settings: SiteSettingsMap;
+  dbConnected?: boolean;
 }
 
 export const MATERIAL_OPTIONS = [

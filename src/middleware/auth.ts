@@ -2,11 +2,12 @@ import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import { and, count, eq, gte, isNotNull } from 'drizzle-orm';
 import type { NextFunction, Request, Response } from 'express';
-import { db } from '../db/index.ts';
+import { db, hasDatabaseConfigured } from '../db/index.ts';
 import { adminSessions, adminUsers, loginAttempts } from '../db/schema.ts';
 import { adminAuth } from '../lib/firebase-admin.ts';
 
 export const SESSION_COOKIE_NAME = 'nvj_admin_session';
+const STATELESS_TOKEN_PREFIX = 'nvj1.';
 export const INVALID_CREDENTIALS_MESSAGE = 'Invalid email or password. Please try again.';
 const MAX_FAILED_ATTEMPTS = 5;
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
@@ -16,8 +17,22 @@ const SESSION_DURATION_REMEMBER_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 // Server-side session signing fallback in memory only (never written to disk or .env.example)
 const EPHEMERAL_SECRET = crypto.randomBytes(32).toString('hex');
 
+// In-memory rate limit fallback when PostgreSQL is not configured
+const memoryLoginAttempts = new Map<string, number[]>();
+
 export function getSessionSecret(): string {
-  return process.env['SESSION_SECRET']?.trim() || EPHEMERAL_SECRET;
+  const explicit = process.env['SESSION_SECRET']?.trim();
+  if (explicit) return explicit;
+  // Derive a consistent server-side HMAC key from the configured env credential
+  // so serverless cold starts (e.g. Vercel without SESSION_SECRET) preserve valid sessions.
+  const envCred = process.env['ADMIN_PASSWORD_HASH']?.trim() || process.env['ADMIN_PASSWORD'] || '';
+  if (envCred.length > 0) {
+    return crypto
+      .createHmac('sha256', 'novajewels-session-key-v1')
+      .update(envCred)
+      .digest('hex');
+  }
+  return EPHEMERAL_SECRET;
 }
 
 export function getConfiguredAdminEmail(): string {
@@ -134,6 +149,9 @@ export async function isFirstRunSetupRequired(): Promise<boolean> {
   if (await isEnvPasswordConfigured()) {
     return false;
   }
+  if (!hasDatabaseConfigured()) {
+    return false;
+  }
   try {
     const [row] = await db
       .select({ total: count() })
@@ -170,10 +188,29 @@ async function verifyPasswordAgainstHash(plain: string, storedHash: string): Pro
   return false;
 }
 
+function getMemoryRecentFailures(key: string, cutoffMs: number): number[] {
+  const recent = (memoryLoginAttempts.get(key) || []).filter((ts) => ts >= cutoffMs);
+  if (recent.length > 0) memoryLoginAttempts.set(key, recent);
+  else memoryLoginAttempts.delete(key);
+  return recent;
+}
+
 export async function checkLoginRateLimit(ip: string, email: string): Promise<{ blocked: boolean; retryAfterSec: number }> {
-  const since = new Date(Date.now() - RATE_LIMIT_WINDOW_MS);
+  const cutoffMs = Date.now() - RATE_LIMIT_WINDOW_MS;
+  const since = new Date(cutoffMs);
   const ipKey = `ip:${ip}`;
   const emailKey = `email:${email.toLowerCase()}`;
+
+  if (!hasDatabaseConfigured()) {
+    const maxFails = Math.max(
+      getMemoryRecentFailures(ipKey, cutoffMs).length,
+      getMemoryRecentFailures(emailKey, cutoffMs).length
+    );
+    if (maxFails >= MAX_FAILED_ATTEMPTS) {
+      return { blocked: true, retryAfterSec: Math.ceil(RATE_LIMIT_WINDOW_MS / 1000) };
+    }
+    return { blocked: false, retryAfterSec: 0 };
+  }
 
   try {
     const [ipFails] = await db
@@ -210,11 +247,26 @@ export async function checkLoginRateLimit(ip: string, email: string): Promise<{ 
 }
 
 export async function recordLoginAttempt(ip: string, email: string, succeeded: boolean): Promise<void> {
+  const normalizedEmail = email.trim().toLowerCase();
+  const ipKey = `ip:${ip}`;
+  const emailKey = `email:${normalizedEmail}`;
+
+  if (!hasDatabaseConfigured()) {
+    const cutoffMs = Date.now() - RATE_LIMIT_WINDOW_MS;
+    if (succeeded) {
+      memoryLoginAttempts.delete(emailKey);
+    } else {
+      const now = Date.now();
+      memoryLoginAttempts.set(ipKey, [...getMemoryRecentFailures(ipKey, cutoffMs), now]);
+      memoryLoginAttempts.set(emailKey, [...getMemoryRecentFailures(emailKey, cutoffMs), now]);
+    }
+    return;
+  }
+
   try {
-    const normalizedEmail = email.trim().toLowerCase();
     await db.insert(loginAttempts).values([
-      { key: `ip:${ip}`, ipAddress: ip, email: normalizedEmail, succeeded },
-      { key: `email:${normalizedEmail}`, ipAddress: ip, email: normalizedEmail, succeeded },
+      { key: ipKey, ipAddress: ip, email: normalizedEmail, succeeded },
+      { key: emailKey, ipAddress: ip, email: normalizedEmail, succeeded },
     ]);
     if (succeeded) {
       await db
@@ -248,7 +300,7 @@ export async function verifyAdminCredentials(
   } else if (typeof envPlain === 'string' && envPlain.length > 0) {
     // Support literal ADMIN_PASSWORD from server environment (preserving $ and special characters verbatim)
     passwordMatched = timingSafeEqualStrings(inputPassword, envPlain);
-  } else {
+  } else if (hasDatabaseConfigured()) {
     // Fallback to DB-stored bcrypt hash from first-run admin setup
     const [existing] = await db
       .select()
@@ -263,8 +315,25 @@ export async function verifyAdminCredentials(
     return { ok: false };
   }
 
-  // Upsert admin user row in DB and update lastLoginAt
   const now = new Date();
+  if (!hasDatabaseConfigured()) {
+    return {
+      ok: true,
+      adminUser: {
+        id: 1,
+        uid: `admin:${configuredEmail}`,
+        email: configuredEmail,
+        name: 'Nova Jewels Admin',
+        role: 'admin',
+        passwordHash: null,
+        lastLoginAt: now,
+        createdAt: now,
+        updatedAt: now,
+      },
+    };
+  }
+
+  // Upsert admin user row in DB and update lastLoginAt
   const [user] = await db
     .insert(adminUsers)
     .values({
@@ -287,18 +356,67 @@ export async function verifyAdminCredentials(
   return { ok: true, adminUser: user };
 }
 
+interface StatelessSessionPayload {
+  e: string;
+  n: string;
+  r: string;
+  c: string;
+  x: number;
+  l: string;
+}
+
+function signStatelessToken(payload: StatelessSessionPayload): string {
+  const encoded = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
+  const sig = hashToken(`${STATELESS_TOKEN_PREFIX}${encoded}`);
+  return `${STATELESS_TOKEN_PREFIX}${encoded}.${sig}`;
+}
+
+function verifyStatelessToken(rawToken: string): StatelessSessionPayload | null {
+  if (!rawToken.startsWith(STATELESS_TOKEN_PREFIX)) return null;
+  const body = rawToken.slice(STATELESS_TOKEN_PREFIX.length);
+  const dotIdx = body.lastIndexOf('.');
+  if (dotIdx === -1) return null;
+  const encoded = body.slice(0, dotIdx);
+  const sig = body.slice(dotIdx + 1);
+  if (!encoded || !sig) return null;
+  const expectedSig = hashToken(`${STATELESS_TOKEN_PREFIX}${encoded}`);
+  if (!timingSafeEqualStrings(sig, expectedSig)) return null;
+  try {
+    const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as StatelessSessionPayload;
+    if (!parsed || typeof parsed.e !== 'string' || typeof parsed.x !== 'number') return null;
+    if (parsed.x <= Date.now()) return null;
+    if (!timingSafeEqualStrings(parsed.e.toLowerCase(), getConfiguredAdminEmail())) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
 export async function createAdminSession(
   adminUserId: number,
   email: string,
   rememberMe: boolean,
   req: Request
 ): Promise<{ rawToken: string; csrfToken: string; maxAgeSeconds: number; expiresAt: Date }> {
-  const rawToken = crypto.randomBytes(32).toString('base64url');
-  const tokenHash = hashToken(rawToken);
   const csrfToken = crypto.randomBytes(24).toString('hex');
   const durationMs = rememberMe ? SESSION_DURATION_REMEMBER_MS : SESSION_DURATION_DEFAULT_MS;
   const maxAgeSeconds = Math.floor(durationMs / 1000);
   const expiresAt = new Date(Date.now() + durationMs);
+
+  if (!hasDatabaseConfigured()) {
+    const rawToken = signStatelessToken({
+      e: email,
+      n: 'Nova Jewels Admin',
+      r: 'admin',
+      c: csrfToken,
+      x: expiresAt.getTime(),
+      l: new Date().toISOString(),
+    });
+    return { rawToken, csrfToken, maxAgeSeconds, expiresAt };
+  }
+
+  const rawToken = crypto.randomBytes(32).toString('base64url');
+  const tokenHash = hashToken(rawToken);
 
   await db.insert(adminSessions).values({
     tokenHash,
@@ -315,7 +433,7 @@ export async function createAdminSession(
 }
 
 export async function destroyAdminSessionByToken(rawToken: string): Promise<void> {
-  if (!rawToken) return;
+  if (!rawToken || rawToken.startsWith(STATELESS_TOKEN_PREFIX) || !hasDatabaseConfigured()) return;
   try {
     await db.delete(adminSessions).where(eq(adminSessions.tokenHash, hashToken(rawToken)));
   } catch (err) {
@@ -329,6 +447,22 @@ export async function resolveSessionFromRequest(req: Request): Promise<Authentic
   const rawCookieToken = cookies[SESSION_COOKIE_NAME];
 
   if (rawCookieToken) {
+    if (rawCookieToken.startsWith(STATELESS_TOKEN_PREFIX)) {
+      const payload = verifyStatelessToken(rawCookieToken);
+      if (!payload) return null;
+      return {
+        id: 1,
+        email: payload.e,
+        name: payload.n,
+        role: payload.r,
+        csrfToken: payload.c,
+        authMethod: 'session',
+        lastLoginAt: payload.l ? new Date(payload.l) : null,
+      };
+    }
+
+    if (!hasDatabaseConfigured()) return null;
+
     try {
       const tokenHash = hashToken(rawCookieToken);
       const rows = await db

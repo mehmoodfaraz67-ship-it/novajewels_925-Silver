@@ -104,6 +104,7 @@ export function AdminDashboardPage({
   const [sales, setSales] = useState<SaleCampaign[]>([]);
   const [media, setMedia] = useState<MediaAsset[]>([]);
   const [adminSettings, setAdminSettings] = useState<SiteSettingsMap>(storefrontSettings);
+  const [dbConnected, setDbConnected] = useState(true);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   const pushToast = useCallback((type: 'success' | 'error', text: string) => {
@@ -126,6 +127,7 @@ export function AdminDashboardPage({
       ]);
       setStats(dashRes.stats);
       setRecentLogs(dashRes.recentLogs);
+      setDbConnected(dashRes.dbConnected !== false);
       setProducts(prodRes.products);
       setCategories(catRes.categories);
       setSales(saleRes.sales);
@@ -297,6 +299,11 @@ export function AdminDashboardPage({
 
         {/* Active Panel */}
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
+          {!dbConnected && (
+            <div className="mb-6 px-4 py-3 bg-[#17171D] border border-[#3F3F46] text-xs text-[#E4E4E7] leading-relaxed">
+              <strong className="font-semibold text-white">Local Storage Mode Active:</strong> All product, category, banner, sale, and content changes save directly to your browser&apos;s <code className="px-1 py-0.5 bg-black/50 text-zinc-200">localStorage</code> and update this storefront immediately. To sync edits across all devices and visitors, add a PostgreSQL <code className="px-1 py-0.5 bg-black/50 text-zinc-200">DATABASE_URL</code> in Vercel Environment Variables later.
+            </div>
+          )}
           {activeTab === 'dashboard' && (
             <AdminOverview
               stats={stats}

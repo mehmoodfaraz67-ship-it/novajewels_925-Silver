@@ -16,7 +16,7 @@ import type {
 } from '../types/admin.ts';
 import type { CategoryInfo, Product, ProductView, SilverSpecifications } from '../types/store.ts';
 import { DEFAULT_SITE_SETTINGS } from './defaults.ts';
-import { db } from './index.ts';
+import { db, hasDatabaseConfigured } from './index.ts';
 import {
   auditLogs,
   categories,
@@ -25,6 +25,51 @@ import {
   saleCampaigns,
   siteSettings,
 } from './schema.ts';
+
+export class DatabaseNotConfiguredError extends Error {
+  constructor() {
+    super(
+      'Database is not connected on this deployment yet. Add DATABASE_URL (Neon/Supabase/Vercel Postgres) in Vercel Environment Variables and redeploy to save changes permanently.'
+    );
+    this.name = 'DatabaseNotConfiguredError';
+  }
+}
+
+function assertDatabaseConfigured(): void {
+  if (!hasDatabaseConfigured()) {
+    throw new DatabaseNotConfiguredError();
+  }
+}
+
+function getBundledCategories(): CategoryInfo[] {
+  return CATEGORIES.map((c, idx) => ({
+    ...c,
+    id: idx + 1,
+    isVisible: true,
+    sortOrder: idx,
+  }));
+}
+
+function getBundledProducts(): Product[] {
+  return PRODUCTS.map((p, idx) => {
+    const regular = p.compareAtPrice && p.compareAtPrice > p.price ? p.compareAtPrice : p.price;
+    const sale = p.compareAtPrice && p.compareAtPrice > p.price ? p.price : null;
+    const discount = sale ? Math.round(((regular - sale) / regular) * 100) : 0;
+    return {
+      ...p,
+      regularPrice: regular,
+      salePrice: sale,
+      discountPercent: discount,
+      stockQuantity: p.inStock ? 15 : 0,
+      genderCollection: inferGender(p.name, p.description, String(p.category)),
+      isFeatured: Boolean(p.isBestSeller || p.isNewArrival),
+      status: 'active',
+      stoneType: inferStoneType(p.specs?.gemstone),
+      material: inferMaterial(p.specs?.plating),
+      sortOrder: idx,
+    };
+  });
+}
 
 let seedPromise: Promise<void> | null = null;
 let storefrontVersion = Date.now();
@@ -88,6 +133,7 @@ function deepMerge<T extends Record<string, unknown>>(base: T, override: Record<
 }
 
 export async function ensureSeeded(): Promise<void> {
+  if (!hasDatabaseConfigured()) return;
   if (!seedPromise) {
     seedPromise = (async () => {
       try {
@@ -303,6 +349,9 @@ function mapProductRow(
 }
 
 export async function getAllSettings(): Promise<SiteSettingsMap> {
+  if (!hasDatabaseConfigured()) {
+    return DEFAULT_SITE_SETTINGS;
+  }
   await ensureSeeded();
   const rows = await db.select().from(siteSettings);
   const byKey = new Map<string, Record<string, unknown>>();
@@ -339,6 +388,7 @@ export async function updateSetting(
   value: Record<string, unknown>,
   actorEmail: string
 ): Promise<SiteSettingsMap> {
+  assertDatabaseConfigured();
   await ensureSeeded();
   const current = await getAllSettings();
   const merged = deepMerge(
@@ -360,6 +410,15 @@ export async function updateSetting(
 }
 
 export async function getStorefrontSnapshot(): Promise<StorefrontData> {
+  if (!hasDatabaseConfigured()) {
+    return {
+      version: storefrontVersion,
+      categories: getBundledCategories(),
+      products: getBundledProducts(),
+      activeSales: [],
+      settings: DEFAULT_SITE_SETTINGS,
+    };
+  }
   await ensureSeeded();
   const nowMs = Date.now();
   const [catRows, prodRows, saleRows, settings] = await Promise.all([
@@ -399,6 +458,52 @@ export async function getDashboardStats(): Promise<{
   stats: DashboardStats;
   recentLogs: AuditLogEntry[];
 }> {
+  if (!hasDatabaseConfigured()) {
+    const prodList = getBundledProducts();
+    const catList = getBundledCategories();
+    let totalRings = 0;
+    let totalPendants = 0;
+    let totalEarstuds = 0;
+    let totalBracelets = 0;
+    let totalEarrings = 0;
+    let totalJewelrySets = 0;
+    let featuredProducts = 0;
+    let availableProducts = 0;
+    let outOfStockProducts = 0;
+
+    for (const p of prodList) {
+      const slug = String(p.category).toLowerCase();
+      if (slug === 'rings') totalRings += 1;
+      else if (slug === 'necklaces' || slug === 'pendants') totalPendants += 1;
+      else if (slug === 'ear-studs' || slug === 'earstuds') totalEarstuds += 1;
+      else if (slug === 'bracelets') totalBracelets += 1;
+      else if (slug === 'earrings') totalEarrings += 1;
+      else if (slug === 'jewelry-sets') totalJewelrySets += 1;
+
+      if (p.isFeatured || p.isBestSeller) featuredProducts += 1;
+      if (p.inStock) availableProducts += 1;
+      else outOfStockProducts += 1;
+    }
+
+    return {
+      stats: {
+        totalProducts: prodList.length,
+        totalCategories: catList.length,
+        totalRings,
+        totalPendants,
+        totalEarstuds,
+        totalBracelets,
+        totalEarrings,
+        totalJewelrySets,
+        featuredProducts,
+        availableProducts,
+        outOfStockProducts,
+        draftProducts: 0,
+        activeSalesCount: 0,
+      },
+      recentLogs: [],
+    };
+  }
   await ensureSeeded();
   const nowMs = Date.now();
   const [catRows, prodRows, saleRows, logRows] = await Promise.all([
@@ -467,6 +572,9 @@ export async function getDashboardStats(): Promise<{
 }
 
 export async function listAllCategoriesAdmin(): Promise<CategoryInfo[]> {
+  if (!hasDatabaseConfigured()) {
+    return getBundledCategories();
+  }
   await ensureSeeded();
   const rows = await db
     .select()
@@ -488,6 +596,7 @@ export async function createCategory(
   },
   actorEmail: string
 ): Promise<CategoryInfo> {
+  assertDatabaseConfigured();
   await ensureSeeded();
   const slug = slugify(input.slug || input.shortName || input.name);
   if (!slug) {
@@ -535,6 +644,7 @@ export async function updateCategory(
   },
   actorEmail: string
 ): Promise<CategoryInfo> {
+  assertDatabaseConfigured();
   await ensureSeeded();
   const [existing] = await db.select().from(categories).where(eq(categories.id, id));
   if (!existing) {
@@ -575,6 +685,7 @@ export async function updateCategory(
 }
 
 export async function deleteCategory(id: number, actorEmail: string): Promise<void> {
+  assertDatabaseConfigured();
   await ensureSeeded();
   const [existing] = await db.select().from(categories).where(eq(categories.id, id));
   if (!existing) {
@@ -597,6 +708,9 @@ export async function deleteCategory(id: number, actorEmail: string): Promise<vo
 }
 
 export async function listAllProductsAdmin(): Promise<Product[]> {
+  if (!hasDatabaseConfigured()) {
+    return getBundledProducts();
+  }
   await ensureSeeded();
   const rows = await db
     .select()
@@ -658,6 +772,7 @@ export async function createProduct(
   input: ProductMutationInput,
   actorEmail: string
 ): Promise<Product> {
+  assertDatabaseConfigured();
   await ensureSeeded();
   const baseId = slugify(input.id || input.name) || `piece-${Date.now()}`;
   let finalId = baseId;
@@ -743,6 +858,7 @@ export async function updateProduct(
   input: Partial<ProductMutationInput>,
   actorEmail: string
 ): Promise<Product> {
+  assertDatabaseConfigured();
   await ensureSeeded();
   const [existing] = await db.select().from(products).where(eq(products.id, id));
   if (!existing) {
@@ -843,6 +959,7 @@ export async function updateProduct(
 }
 
 export async function deleteProduct(id: string, actorEmail: string): Promise<void> {
+  assertDatabaseConfigured();
   await ensureSeeded();
   const [existing] = await db.select().from(products).where(eq(products.id, id));
   if (!existing) throw new Error('Product not found.');
@@ -853,6 +970,9 @@ export async function deleteProduct(id: string, actorEmail: string): Promise<voi
 }
 
 export async function listSaleCampaigns(): Promise<SaleCampaign[]> {
+  if (!hasDatabaseConfigured()) {
+    return [];
+  }
   await ensureSeeded();
   const rows = await db.select().from(saleCampaigns).orderBy(desc(saleCampaigns.updatedAt));
   return rows.map(mapSaleRow);
@@ -871,6 +991,7 @@ export async function createSaleCampaign(
   },
   actorEmail: string
 ): Promise<SaleCampaign> {
+  assertDatabaseConfigured();
   await ensureSeeded();
   const [created] = await db
     .insert(saleCampaigns)
@@ -905,6 +1026,7 @@ export async function updateSaleCampaign(
   }>,
   actorEmail: string
 ): Promise<SaleCampaign> {
+  assertDatabaseConfigured();
   await ensureSeeded();
   const [existing] = await db.select().from(saleCampaigns).where(eq(saleCampaigns.id, id));
   if (!existing) throw new Error('Sale campaign not found.');
@@ -944,6 +1066,7 @@ export async function updateSaleCampaign(
 }
 
 export async function deleteSaleCampaign(id: number, actorEmail: string): Promise<void> {
+  assertDatabaseConfigured();
   await ensureSeeded();
   const [existing] = await db.select().from(saleCampaigns).where(eq(saleCampaigns.id, id));
   if (!existing) throw new Error('Sale campaign not found.');
@@ -961,6 +1084,7 @@ export async function saveMediaUpload(
     uploadedBy: string;
   }
 ): Promise<MediaAsset> {
+  assertDatabaseConfigured();
   await ensureSeeded();
   const id = `med_${crypto.randomBytes(10).toString('hex')}`;
   const cleanName = input.filename.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120) || 'asset';
@@ -1004,6 +1128,9 @@ export async function saveMediaUpload(
 }
 
 export async function listMediaUploads(): Promise<MediaAsset[]> {
+  if (!hasDatabaseConfigured()) {
+    return [];
+  }
   await ensureSeeded();
   const rows = await db
     .select({
@@ -1029,11 +1156,13 @@ export async function listMediaUploads(): Promise<MediaAsset[]> {
 }
 
 export async function getMediaUploadById(id: string) {
+  if (!hasDatabaseConfigured()) return null;
   const [row] = await db.select().from(mediaUploads).where(eq(mediaUploads.id, id));
   return row || null;
 }
 
 export async function deleteMediaUpload(id: string, actorEmail: string): Promise<void> {
+  assertDatabaseConfigured();
   const [existing] = await db
     .select({ id: mediaUploads.id, filename: mediaUploads.filename })
     .from(mediaUploads)
@@ -1044,6 +1173,9 @@ export async function deleteMediaUpload(id: string, actorEmail: string): Promise
 }
 
 export async function listAuditLogs(limit = 50): Promise<AuditLogEntry[]> {
+  if (!hasDatabaseConfigured()) {
+    return [];
+  }
   await ensureSeeded();
   const rows = await db
     .select()
@@ -1069,6 +1201,7 @@ export async function logAudit(
   entityId: string,
   summary: string
 ): Promise<void> {
+  if (!hasDatabaseConfigured()) return;
   try {
     await db.insert(auditLogs).values({
       actorEmail,
@@ -1086,6 +1219,7 @@ export async function importLegacyProducts(
   items: ProductMutationInput[],
   actorEmail: string
 ): Promise<{ imported: number; skipped: number }> {
+  assertDatabaseConfigured();
   await ensureSeeded();
   const ids = items.map((i) => slugify(i.id || i.name)).filter(Boolean);
   const skus = items.map((i) => i.sku.trim()).filter(Boolean);

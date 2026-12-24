@@ -1,9 +1,10 @@
 import express, { type Request, type Response } from 'express';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { db } from '../db/index.ts';
+import { db, hasDatabaseConfigured } from '../db/index.ts';
 import { adminUsers } from '../db/schema.ts';
 import {
+  DatabaseNotConfiguredError,
   createCategory,
   createProduct,
   createSaleCampaign,
@@ -208,6 +209,10 @@ function detectMimeFromMagicBytes(buf: Buffer): string | null {
 }
 
 function sendError(res: Response, err: unknown, fallbackStatus = 400): void {
+  if (err instanceof DatabaseNotConfiguredError) {
+    res.status(503).json({ error: err.message });
+    return;
+  }
   const message = err instanceof Error ? err.message : 'Unexpected server error.';
   if (message.toLowerCase().includes('not found')) {
     res.status(404).json({ error: message });
@@ -250,7 +255,7 @@ export function createAdminRouter(): express.Router {
     try {
       res.setHeader('Cache-Control', 'no-store');
       const data = await getStorefrontSnapshot();
-      res.json(data);
+      res.json({ ...data, dbConnected: hasDatabaseConfigured() });
     } catch (err) {
       sendError(res, err, 500);
     }
@@ -291,6 +296,7 @@ export function createAdminRouter(): express.Router {
       res.json({
         setupRequired,
         envConfigured,
+        dbConnected: hasDatabaseConfigured(),
       });
     } catch (err) {
       sendError(res, err, 500);
@@ -421,6 +427,7 @@ export function createAdminRouter(): express.Router {
           lastLoginAt: result.adminUser.lastLoginAt?.toISOString() ?? null,
         },
         csrfToken: session.csrfToken,
+        dbConnected: hasDatabaseConfigured(),
       });
     } catch (err) {
       sendError(res, err, 500);
@@ -516,6 +523,7 @@ export function createAdminRouter(): express.Router {
         lastLoginAt: admin.lastLoginAt?.toISOString() ?? null,
       },
       csrfToken: admin.csrfToken,
+      dbConnected: hasDatabaseConfigured(),
     });
   });
 
@@ -529,7 +537,7 @@ export function createAdminRouter(): express.Router {
     try {
       res.setHeader('Cache-Control', 'no-store');
       const data = await getDashboardStats();
-      res.json(data);
+      res.json({ ...data, dbConnected: hasDatabaseConfigured() });
     } catch (err) {
       sendError(res, err, 500);
     }
@@ -848,6 +856,13 @@ export function createAdminRouter(): express.Router {
       res.status(400).json({
         error:
           'Admin password is managed by server environment variables (ADMIN_PASSWORD_HASH / ADMIN_PASSWORD). Update it in your environment settings.',
+      });
+      return;
+    }
+    if (!hasDatabaseConfigured()) {
+      res.status(503).json({
+        error:
+          'Database is not connected yet. Update ADMIN_PASSWORD in your environment variables or attach PostgreSQL.',
       });
       return;
     }
