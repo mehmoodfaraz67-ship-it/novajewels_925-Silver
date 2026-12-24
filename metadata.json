@@ -1,0 +1,6 @@
+{
+  "name": "NovaJewels",
+  "description": "Luxury 925 Sterling Silver Jewelry storefront featuring rings, necklaces, bracelets, earrings, ear studs, and curated jewelry sets.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

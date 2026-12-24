@@ -1,0 +1,271 @@
+---
+name: Sterling Monolith
+colors:
+  surface: '#f9f9f9'
+  surface-dim: '#dadada'
+  surface-bright: '#f9f9f9'
+  surface-container-lowest: '#ffffff'
+  surface-container-low: '#f3f3f4'
+  surface-container: '#eeeeee'
+  surface-container-high: '#e8e8e8'
+  surface-container-highest: '#e2e2e2'
+  on-surface: '#1a1c1c'
+  on-surface-variant: '#444748'
+  inverse-surface: '#2f3131'
+  inverse-on-surface: '#f0f1f1'
+  outline: '#747878'
+  outline-variant: '#c4c7c7'
+  surface-tint: '#5f5e5e'
+  primary: '#000000'
+  on-primary: '#ffffff'
+  primary-container: '#1c1b1b'
+  on-primary-container: '#858383'
+  inverse-primary: '#c9c6c5'
+  secondary: '#585f6c'
+  on-secondary: '#ffffff'
+  secondary-container: '#dce2f3'
+  on-secondary-container: '#5e6572'
+  tertiary: '#000000'
+  on-tertiary: '#ffffff'
+  tertiary-container: '#151c25'
+  on-tertiary-container: '#7d8490'
+  error: '#ba1a1a'
+  on-error: '#ffffff'
+  error-container: '#ffdad6'
+  on-error-container: '#93000a'
+  primary-fixed: '#e5e2e1'
+  primary-fixed-dim: '#c9c6c5'
+  on-primary-fixed: '#1c1b1b'
+  on-primary-fixed-variant: '#474646'
+  secondary-fixed: '#dce2f3'
+  secondary-fixed-dim: '#c0c7d6'
+  on-secondary-fixed: '#151c27'
+  on-secondary-fixed-variant: '#404754'
+  tertiary-fixed: '#dce3f0'
+  tertiary-fixed-dim: '#c0c7d3'
+  on-tertiary-fixed: '#151c25'
+  on-tertiary-fixed-variant: '#404752'
+  background: '#f9f9f9'
+  on-background: '#1a1c1c'
+  surface-variant: '#e2e2e2'
+typography:
+  display-lg:
+    fontFamily: Playfair Display
+    fontSize: 4rem
+    fontWeight: '400'
+    lineHeight: 4.5rem
+    letterSpacing: -0.02em
+  display-lg-mobile:
+    fontFamily: Playfair Display
+    fontSize: 2.5rem
+    fontWeight: '400'
+    lineHeight: 3rem
+    letterSpacing: -0.01em
+  display-md:
+    fontFamily: Playfair Display
+    fontSize: 3rem
+    fontWeight: '400'
+    lineHeight: 3.5rem
+    letterSpacing: -0.015em
+  display-md-mobile:
+    fontFamily: Playfair Display
+    fontSize: 2rem
+    fontWeight: '400'
+    lineHeight: 2.5rem
+    letterSpacing: -0.01em
+  headline-lg:
+    fontFamily: Playfair Display
+    fontSize: 2.25rem
+    fontWeight: '500'
+    lineHeight: 2.75rem
+    letterSpacing: -0.01em
+  headline-md:
+    fontFamily: Playfair Display
+    fontSize: 1.75rem
+    fontWeight: '500'
+    lineHeight: 2.25rem
+    letterSpacing: 0em
+  headline-sm:
+    fontFamily: Playfair Display
+    fontSize: 1.25rem
+    fontWeight: '600'
+    lineHeight: 1.75rem
+    letterSpacing: 0.01em
+  body-lg:
+    fontFamily: Inter
+    fontSize: 1.125rem
+    fontWeight: '300'
+    lineHeight: 1.875rem
+    letterSpacing: 0em
+  body-md:
+    fontFamily: Inter
+    fontSize: 1rem
+    fontWeight: '400'
+    lineHeight: 1.625rem
+    letterSpacing: 0.01em
+  body-sm:
+    fontFamily: Inter
+    fontSize: 0.875rem
+    fontWeight: '400'
+    lineHeight: 1.375rem
+    letterSpacing: 0.015em
+  label-spec:
+    fontFamily: Inter
+    fontSize: 0.6875rem
+    fontWeight: '600'
+    lineHeight: 1rem
+    letterSpacing: 0.18em
+  label-ui:
+    fontFamily: Inter
+    fontSize: 0.75rem
+    fontWeight: '500'
+    lineHeight: 1rem
+    letterSpacing: 0.08em
+  hallmark-stamp:
+    fontFamily: Inter
+    fontSize: 0.625rem
+    fontWeight: '700'
+    lineHeight: 0.75rem
+    letterSpacing: 0.24em
+spacing:
+  gutter: 1.5rem
+  gutter-lg: 2.5rem
+  margin: 1.5rem
+  margin-md: 3rem
+  margin-lg: 5rem
+  space-xs: 0.25rem
+  space-sm: 0.5rem
+  space-md: 1rem
+  space-lg: 1.5rem
+  space-xl: 3rem
+  space-2xl: 5rem
+---
+
+## Brand & Style
+
+This design system embodies the stark, sculptural purity of an artisanal master silversmith. Built on a strict monochrome spectrumâ€”deep matte black, liquid mercury greys, and brilliant cold whitep %HY[]HÛÛ\][H™Z™XİÈØ\›HÛÛËÜ[[Ø]\˜][ÛœË[™XÛÜ˜]]™HÛ]\‹ˆ]ÜÚ][ÛœÈLHİ\›[™ÈÚ[™\ˆ›İ\ÈHÛÛ\›ÛZ\ÙHÈÛÛ]\È[ˆ\˜Ú]Xİ\˜[[˜ÛÛ\›ÛZ\Ú[™Ë[™[Ù\›ˆ™XÚ[İ\ÈY][‚‚•HY\İ]XÈ\Ù\È
+Š\˜Ú]Xİ\˜[Z[š[X[\ÛJŠˆÚ]
+Š‘Y]ÜšX[YÚ˜\Ú[ÛŠŠ‚‹H˜^›Ü‹\Ú\œÙ[ÛY]K\ØÚ\[™Y›ÜÜ[Û‹[™[X™\˜]H™YØ]]™HÜXÙK‚‹HHÛ[šXØ[\™XÚX][Ûˆ›ÜˆY][\™ŞKX]\šX[İ[\È
+K™Ë‹LH‹QÈŠK[™Z[[Y]\ˆ™XÚ\Ú[Û‹‚‹H[œÚ[Ûˆ™]ÙY[ˆYÚXÛÛ˜\İ™YØ[Ù\šYˆ\ÙÜ˜\H[™][]\šX[ˆØ[œË\Ù\šYˆÜXÈX™[Ë‚‹HXİ[KÛÛÛ\ÚYİ\™˜XÙ\È]]›ÚÙH˜]Èİ\›[™ÈÚ[™\ˆ˜\œË›XÚÙ[™YŞY][Û‹[™Z\œ›Ü™Y˜XÙ]Ë‚‚ˆÈÈÛÛÜœÂ‚•H[]H\ÈİšXİHXÚ›ÛX]XËZ\œ›Üš[™ÈHY™XŞXÛHÙˆÚ[™\ˆœ›ÛH[œ™Yš[™YÛ]K[Ü™HÈYÚ\Û\ÚZ\œ›Üˆš[š\Ú[™[[[Û˜[ŞY^™Y][˜\Ë‚‚‹H
+Š”š[X\H
+ÌLLX
+JŠˆHY\X]H›İ[™][Û‹ˆ\ÙY›ÜˆÛZ[˜[YÚXÛÛ˜\İXY[™\Ë[X›YY\›ÈÙYÛY[Ë^\HX\İ\ˆ]ÛœË[™š[X\Hœ˜[Z[™Ë‚‹H
+Š”ÙXÛÛ™\H
+Í˜Ì
+JŠˆÛ]HÚ[™\ˆZY]Û™KˆØ\œšY\ÈİXİ\˜[İ\Ü[˜Xİ]™H[™XØ]ÜœËÙXÛÛ™\HY]Y]K[™™Yš[™YØ]YÛÜH˜YÙ\Ë‚‹H
+Š•\X\H
+ÎXØLØY˜
+JŠˆ][[KÔ]İ\ˆÚY[‹ˆ\YYÈXÚšXØ[[X\šÜËİXHİ™\ˆ›Ü™\œË[™\X\HX™[[™Ë‚‹H
+Š“™]]˜[
+Ù™™™™™˜
+JŠˆZ\œ›ÜˆÚ]Kˆ›İšY\È\\‹XÛX[ˆØ[˜\ÈÜXÙ\Ëİ\šÈØ\™˜XÚÙ›ÜË[™[Z[›İ\ÈÛÛ˜\İYØZ[œİ\šÈŞY][ÛœË‚‚ˆÈÈÈİšXİÛÛÜˆ\™Xİ]™\ÂŒKˆ
+Š–™\›ÈØ\›]ŠŠˆ›È[ÈÙˆœ˜\ÜË[X™\‹Ù\XKÜˆÜ™X[KˆÚ]H]\İX[ˆİØ\™Üš\ÜÛÛÛ[X˜\İ\ˆ
+Ù˜Y˜Y˜XÈÙ™™™™™˜
+NÈ\šÈÛ™\È]\İ[˜ÚÜˆ[ˆ\™HØ\˜›Ûˆ›XÚÈ
+ÌLLX
+HÜˆZ[™\˜[Ú\˜ÛØ[
+ÌLLLLLXÈÌYŒ™
+K‚Œ‹ˆ
+Š“Y][XÈ˜[œÛ][ÛŠŠˆÜ˜YY[È\™HİšXİH[™X\ˆ[™Û˜[
+K™Ë‹ÌLLXÈÌŒŒ˜ÜˆÙMYMÙX˜ÈÙ™™™™™˜
+K™\XØ][™Èœ\ÚY[™Û\ÚYY][š[š\Ú\È˜]\ˆ[ˆÛİÚ[™ÈYÚ[™ÈšXÚÜË‚ŒËˆ
+ŠÛÛ˜\İ\ØÚ\[™NŠŠˆ[[\˜Xİ]™H[[Y[È]\İXZ[Z[ˆPPHÛÛ˜\İ˜][ÜÈYØZ[œİZ\ˆ™\ÜXİ]™H˜XÚÚ[™ÜË‚‚ˆÈÈ\ÙÜ˜\B‚•H\ÙÜ˜\XÈY\˜\˜ÚH\ÈZ[Ûˆ[ˆY]ÜšX[X[XİXÎˆH›ÛX[XÈ[YØ[˜ÙHÙˆ]]H›ØZ[\šYHZ\™YYØZ[œİHİ\™ÚXØ[™XÚ\Ú[ÛˆÙˆ[™\İšX[Y][\ÚYÛ‹‚‚‹H
+Š’XY[™\È
+^Y˜Z\ˆ\Ü^X
+NŠŠˆ[˜\ÛÙÙ]XØ[HY]ÜšX[[™˜[X]XËˆ\ÙYÚ][XØ]HÙZYÚ
+8 $ØL
+HÈ]›ÚÙH\İÜšXØ[[X\šÈ[˜Ú\È[™™\ÜÚÙH][Y\ˆ[›ÚXÙ\Ëˆ]\‹\ÜXÚ[™È™[XZ[œÈ™]]˜[ÈÛYÚHYÚÈ™\Ù\™Hš]K‚‹H
+Š›ÙH	ˆXÚšXØ[ÜXÜÈ
+[\˜
+NŠŠˆ[™Ú[™Y\™Y›Üˆ[˜KZYÚYÚXš[]Kˆ›ÙH^İ^\ÈYÚÙZYÚ
+Ì8 $Ø
+HÈ[œİ\™HÚ]HÜXÙHœ™X]\Ë‚‹H
+Š”ÜXÜÈ	ˆ[X\šÜÈ
+[\ˆ\\˜Ø\ÙX
+NŠŠˆZXÜ›Ë]\ÙÜ˜\H™X]\™\ÈÚY[™Y]\‹\ÜXÚ[™È
+ŒN[XÈŒ[X
+H[™\\˜Ø\ÙH˜XÚÚ[™È›Üˆ™]Ù[HØ\˜]ËÚ[™\ˆ\š]H[™XØ]ÜœÈ
+LHÕT“S‘Ø
+K[™[Y[œÚ[Ûˆ˜][ÜË™Y™\™[˜Ú[™È[™\İšX[\ÜØ^Hİ[\Ë‚‚ˆÈÈ^[İ]	ˆÜXÚ[™Â‚•H^[İ]\ÈÜ›İ[™Y[ˆH˜^›Ü‹Y\ØÚ\[™YL‹XÛÛ[[ˆ\˜Ú]Xİ\˜[ÜšYÚ]Ù[™\›İ\Èœ™X][™È›ÛÛHÈÚ[][]HH\ÚYØ]™\››İ\È[š\›Û›Y[Ùˆ[ˆ[˜K[^\HØ[\HÚİÜ›ÛÛK‚‚ˆÈÈÈœ™XZÜÚ[È	ˆY\][ÛœÂ‹H
+Š“[Øš[H
+Í
+NŠŠˆÛÛ[[œËˆİ]\ˆ\™[X
+Mœ
+KˆØ[˜\ÈX\™Ú[œÎˆK\™[X
+
+KˆYÚY[œÚ]HY]ÜšX[™\XØ[İXÚÜË‚‹H
+Š•X›]
+Í8 $ÈLNN\
+NŠŠˆÛÛ[[œËˆİ]\ˆK\™[X
+
+KˆØ[˜\ÈX\™Ú[œÎˆÜ™[X
+
+KˆÛËXÛÛ[[ˆ\Ş[[Y]šXØ[\œ˜[™Ù[Y[Ë‚‹H
+Š‘\ÚİÜ
+LŒ
+ÊNŠŠˆLˆÛÛ[[œÈÚ]Hš^YÛÛZ[™\ˆX^]ÚYÙˆMˆİ]\ˆ‹\™[X
+
+Kˆİ]\ˆX\™Ú[œÎˆ\™[X
+
+Kˆ™YØ]]™HÜXÙHÙ\™\È\È[ˆXİ]™H^\HX]\šX[‚‚ˆÈÈÈÜXÚ[™È[ÜÛÜB‹H™\XØ[YÙHš]HÜ\˜]\ÈÛˆ^[œÚ]™H][\Y\œÈ
+ÜXÙK^[™ÜXÙKL
+H™]ÙY[ˆÙXİ[ÛœÈÈ™]™[[HÙ[œÙHÙˆÛÛ[Y\˜ÚX[Ü›İÙ[™Ë‚‹H›ÙXİ[XYÙ\È\™HÚİØØ\ÙY[ˆ\™ÙH˜][ÜÈ
+K™Ë‹HÜˆNŒJH›[šÙYHZXÜ›Ë\ÜXÈ]Hİ™\›^\È[›™YÈ^XÚ]İXİ\˜[ÜšY[™\Ë‚‚ˆÈÈ[]˜][Ûˆ	ˆ\‚•ÈXZ[Z[ˆ[ˆ\˜Ú]Xİ\˜[Ú[™\œÛZ]Y\İ]XË˜Y][Û˜[ÛÙ›ÜÚYİÜÈ[™ÛÛÜ™[›\œÈ\™HÛÛ\][H›Ü˜šY[‹ˆ\\ÈXÚY]™YİšXİH›İYÚ
+Šœ[˜\ˆİ\\œÜÚ][ÛŠŠ‹
+Š›[Û›ØÚ›ÛYHÛ˜[^Y\š[™ÊŠ‹[™
+ŠšZ\›[™HY][›Ü™\œÊŠ‹‚‚ˆÈÈÈİXİ\˜[[]˜][Ûˆ[\ÂŒKˆ
+Š“İËPÛÛ˜\İ˜^›Üˆİ][™\ÎŠŠˆY\˜\˜ÚH\ÈYš[™Y\Ú[™ÈÜš\Ü[‹Y™X]\™Y\›Ü™\œË‚ˆHÛˆYÚ˜XÚÙÜ›İ[™Îˆ\ÛÛYÙMYMÙX˜
+\ÚÜ™^JH˜[œÚ][Ûš[™ÈÈÌLLLLLXÛˆXİ]™Hİ]K‚ˆHÛˆ\šÈİ\™˜XÙ\Îˆ\ÛÛYÌŒŒ˜
+Ú\˜ÛØ[
+H˜[œÚ][Ûš[™ÈÈÎXØLØY˜
+][[JHÛˆİ™\‹‚Œ‹ˆ
+Š“^Y\ˆİXÚÚ[™È
+Û˜[İ\[™ÊNŠŠ‚ˆH
+Š˜\ÙHØ[˜\ÎŠŠˆ\™HÚ]H
+Ù™™™™™˜
+HÜˆY\X]H›XÚÈ
+ÌLLX
+K‚ˆH
+Š“]™[H
+[™[È	ˆ\Ü^HÚ[™\ÊNŠŠˆÚ[™\H[X˜\İ\ˆ
+ÙY˜X
+HÜˆØœÚYX[ˆ[
+ÌLLLLLX
+K‚ˆH
+Š“]™[ˆ
+›Ø][™È[œÜXİ˜^\ÈÈ[Ù[ÊNŠŠˆÜš\Ü\™HÚ]Hœ˜[YYÚ]ÌLLXİ]\ˆ›Ü™\œËÜˆX]H›XÚÈœ˜[YYÚ]HÙYY˜Ú[™\ˆZ\›[™K‚ŒËˆ
+Š”ÜXİ[\ˆÚY[ˆİ™\›^\ÎŠŠˆ[Ù[ØÜš[\È\ÙH[ˆØœÚYX[ˆ[Ú]š[™HÜ˜Z[ˆ™Ø˜JLLLJXXØÛÛ\[šYYHH˜XÚÙ›Ü›\ˆÙˆÈ[][]Hœ›ÜİY]X\ˆÜˆXÚYY]ÚYÛ\ÜË‚‚ˆÈÈÚ\\Â‚•H\ÚYÛˆŞ\İ[HYÜÈH
+Š”Ú\œ
+
+JŠˆÚ\H[™İXYÙK‚‚‹H›Ü™\ˆ˜Y]\ÈXÜ›ÜÜÈ[[\˜Xİ]™H[[Y[ËÛÛZ[™\œË[XYÙ\Ë[œ]šY[Ë[™YÜÈ\ÈİšXİH
+Š˜
+Š‹‚‹H\È™\›Ë\˜Y]\ÈX[™]H™\XØ]\ÈHÛÛİ]YYÙH™XÚ\Ú[ÛˆÙˆØ\İ[[Û‹[™XØ\™YØ^X]šXÙ\Ë[™\Y\H˜XÙ][™Ë‚‹H[H][\ÈÛÙ[ˆÛÜ›™\œÈÚ]›İ[™[™ÈÛÛ˜YXİÈHİXİ\˜[Ú[™\ˆ[X\šÈ[ÜÛÜKˆ[[Y[È]\İ™\Ù[Üš\Ü˜^›Ü‹\Ú\œ\˜Ú]Xİ\˜[YÙ\Ë‚‚ˆÈÈÛÛ\Û™[Â‚ˆÈÈÈKˆ]ÛœÂ‹H
+Š”š[X\HXİ[Ûˆ
+X]H[™Ûİ
+NŠŠˆÛÛYÌLLX˜XÚÙÜ›İ[™Ù™™™™™˜^›Ü™\ˆ˜Y]\ËİšXİHØ\][^™YX™[]ZX\ÙÜ˜\Kˆ™\›ÈÚYİËˆY[™ÎˆMˆİ™\ˆİ]H[™\ÈÛX[›HÈÙ™™™™™˜˜XÚÙÜ›İ[™Ú]\ÛÛYÌLLX[™ÌLLX^‚‹H
+Š”ÙXÛÛ™\HXİ[Ûˆ
+Z\›[™HÚ\™JNŠŠˆ˜[œÜ\™[˜XÚÙÜ›İ[™\ÛÛYÌLLX
+ÜˆÙYY˜Ûˆ\šÊKÚ]X]Ú[™È^ÛÛÜ‹ˆÛˆİ™\‹š[ÈÛÛ\][HÚ]ÌLLX
+ÜˆÚ]HÛˆ\šÊK‚‹H
+Š•^È[šÈXİ[ÛŠŠˆZ[š[X[\İ[™\›[™YXİ[ÛˆÚ]HZ\›[™Hİ›ÚÙH
+ÌLLX
+HÜXÙY™[İÈH^˜\Ù[[™Kˆ[™\›[™H˜[œÚ][ÛœÈÚYœ›ÛHL	XÈ	XİØ\™HšYÚÛˆİ™\‹‚‚ˆÈÈÈ‹ˆÚ[™\ˆ[X\šÈ˜YÙ\È	ˆÚ\Â‹H\ÚYÛ™YÈ™\XØ]H\ÜØ^HÙ™šXÙHİ[\È
+K™Ë‹LXQØS‘ÔQ•Q
+K‚‹H›Ü™\ˆ\ÛÛYÙYY˜‚‹H\ÙÜ˜\Nˆ[X\šË\İ[\
+Œ\™[X\\˜Ø\ÙK˜XÚÙYİ]ÈŒ[X
+K‚‹H˜XÚÙÜ›İ[™ˆÙY˜XÛˆYÚ[Y\ËÌMŒMŒM˜Ûˆ\šÈ[Y\ËˆY[™Îˆ‚‚ˆÈÈÈËˆ›ÙXİ\Ü^HØ\™Â‹HÜš\Ü[˜\ˆØ\™ÈÚ]™\›Èİ]\ˆÚYİË‚‹H›Ü™\ˆ\ÛÛYÙMYMÙX˜[˜ÛÜÚ[™È›İ[XYÙH[™\ÙÜ˜\XÈ›ØÚË‚‹H[XYÙHÛÛZ[™\ˆÛÈ[ˆ^XİH\ÜXİ˜][ÈYØZ[œİH™]]˜[ÙXÜˆÌ˜XÚÙÜ›İ[™‚‹HY]H›ØÚÈ\Ü^\ÎˆÛÛXİ[Ûˆ˜[YH
+›ÙK\ÛXÍ˜Ì
+K][H]H
+XY[™K\ÛXÌLLX
+K[™šXÙH
+›ÙK[YÌLLLLLX
+HÙ][ˆÛX[ˆ[Y\šXÈš]K‚‚ˆÈÈÈˆ›Ü›H[œ]È	ˆÙ[XİÜœÂ‹HÚ[™ÛH›İÛH[™HÜˆ\ÚYYÜš\Ü›ŞˆY˜][ˆ\ÛÛYÙYY˜Ù™™™™™˜š[‚‹H›Øİ\Èİ]Nˆ›Ü™\ˆÛÛÜˆÚ\œHÚYÈÈÌLLXÚ]™\›ÈÛİËÜš[™ËˆXÙZÛ\ˆ^İ[Y[ˆ›ÙK\ÛX\Ú[™ÈÎXØLØY˜‚‹HÚ^™HÈY][Ù[Xİ[Ûˆ[\ÎˆÜš\ÜÚ\œ›Ş\È
+
+H\Ü^Z[™Èš[™ÈÚ^™\ÈÜˆÚZ[ˆ[™İËˆXİ]™Hİ]H\Èš[YÚ]ÌLLXÚ]Ù™™™™™˜^‚‚ˆÈÈÈKˆÚXÚØ›Ş\È	ˆ˜Y[È[[Y[Â‹HİšXİHÜ]X\™H
+˜Y]\ÊK‚‹HÚXÚØ›ŞˆMœMœ\ÛÛYÍ˜ÌˆÚXÚÙYİ]NˆÛÛYÌLLXš[Ú][ˆÜXØ[Ú]HÚXÚÈÛ\‚‹H˜Y[ÎˆMœMœİ]\ˆÜ]X\™H[˜ÛÜÚ[™È[ˆ[›™\ˆÛÛY›XÚÈÜ]X\™H
+
+HÚ[ˆÙ[XİY‚‚ˆÈÈÈ‹ˆ][Y\ˆÜXÚYšXØ][ÛˆX›\Â‹HZ[š[X[X[\ˆ\İÙ\\˜]YHÜš^›Û[\ÛÛYÙMYMÙX˜[\ÈÚ]™\›È™\XØ[[™\Ë‚‹HYÛÛ[[ˆÜXÈÙ^H
+K™Ë‹T’UXÑRQÒ’S’TÒ
+H[ˆX™[\ÜXØ]Í˜Ì‚‹HšYÚÛÛ[[ˆ^XİY]šXÜÈ
+K™Ë‹LHÕT“S‘ÈÒS‘T˜NÔSTØQÒTÓTÒ’ÑUSHUQ
+H[ˆ›ÙK\ÛX]ÌLLX
